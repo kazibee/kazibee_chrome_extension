@@ -1,0 +1,27 @@
+{
+  "results": [
+    {
+      "theme": "light",
+      "checks": [
+        "13 states",
+        "1440/320 no horizontal overflow",
+        "keyboard focus",
+        "Enter/Space feedback",
+        "disabled action",
+        "no page errors"
+      ]
+    },
+    {
+      "theme": "dark",
+      "checks": [
+        "13 states",
+        "1440/320 no horizontal overflow",
+        "keyboard focus",
+        "Enter/Space feedback",
+        "disabled action",
+        "no page errors"
+      ]
+    }
+  ],
+  "visualInspection": "REQUIRED — automated rendering is not visual approval"
+}

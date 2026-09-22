@@ -1,0 +1,336 @@
+<!-- Component fragment only. All controls simulate design feedback; no Chrome APIs. -->
+<section aria-labelledby="review-title" class="mx-auto max-w-7xl space-y-6 p-4 font-sans text-primary sm:p-8">
+  <header class="max-w-3xl space-y-3">
+    <p class="text-xs font-semibold uppercase tracking-widest text-muted">Kazibee / Browser companion / Issue 6</p>
+    <h1 id="review-title" class="text-3xl font-semibold tracking-tight">One tab. Explicit authority.</h1>
+    <p class="text-sm leading-6 text-secondary">Design review only — not approved product UI. Current runtime: local observation, desktop unavailable, actions unsupported. Proposed pairing states are isolated and labelled.</p>
+    <nav aria-label="Preview themes" class="flex flex-wrap gap-3 text-sm">
+      <a class="underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" href="preview-light.html">Light</a>
+      <a class="underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" href="preview-dark.html">Dark</a>
+      <a class="underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring" href="#proposed-heading">Proposed pairing</a>
+    </nav>
+  </header>
+  <section aria-labelledby="badge-heading" class="rounded-xl border border-subtle bg-surface-raised p-5">
+    <h2 id="badge-heading" class="mb-3 text-sm font-semibold">Closed popup · toolbar badge</h2>
+    <div class="flex flex-wrap gap-3">
+      <button type="button" data-demo="badge" aria-label="Kazibee — attached; observation enabled" class="min-h-11 rounded-md border border-strong px-3 py-2 text-sm font-medium hover:bg-surface-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">K <span class="rounded border border-subtle px-1 font-mono">ON</span></button>
+      <button type="button" data-demo="badge" aria-label="Kazibee — stale; sharing stopped" class="min-h-11 rounded-md border border-strong px-3 py-2 text-sm font-medium hover:bg-surface-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">K <span class="rounded border border-subtle px-1 font-mono">!</span></button>
+      <button type="button" data-demo="badge" aria-label="Kazibee — disconnected; no authority" class="min-h-11 rounded-md border border-strong px-3 py-2 text-sm font-medium hover:bg-surface-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">K</button>
+    </div>
+    <p class="mt-3 text-xs leading-5 text-muted">The real badge contains ON, !, or no text — never page titles. Closing the popup does not stop sharing. Open it to Disconnect.</p>
+  </section>
+  <h2 class="text-xl font-semibold">Current runtime states</h2>
+  <div class="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+
+  <article id="open" aria-labelledby="open-title" class="min-w-0 rounded-xl border border-subtle bg-surface-raised p-5 shadow-sm">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <span class="text-xs font-semibold uppercase tracking-widest text-muted">Current runtime · design mockup</span>
+      <span class="rounded-md border border-subtle bg-surface-overlay px-2 py-1 text-xs font-semibold">ON</span>
+    </div>
+    <h2 id="open-title" class="text-lg font-semibold tracking-tight">Open · observation ready</h2>
+    <p class="mt-2 text-sm leading-6 text-secondary">Only this selected tab is shared locally. No desktop or model receives page evidence.</p>
+    <dl class="my-5 space-y-3 border-y border-subtle py-4 text-sm">
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Live session</dt><dd class="font-medium">attached</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Authority</dt><dd class="font-medium">observation</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Selected tab</dt><dd class="font-medium">Tab 42 · fixture</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Desktop</dt><dd class="font-medium">unavailable</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Actions</dt><dd class="font-medium">unsupported</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Last error</dt><dd class="break-all font-mono text-xs">None</dd></div>
+    </dl>
+    <p role="status" aria-live="polite" aria-atomic="true" class="mb-4 text-xs leading-5 text-muted">Last operation: not available in worker projection.</p>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" data-demo="open" class="min-h-11 rounded-md border border-strong px-3 py-2 text-sm font-medium hover:bg-surface-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring border-state-danger">Disconnect</button>
+      <button type="button" data-demo="open" class="min-h-11 rounded-md border border-strong px-3 py-2 text-sm font-medium hover:bg-surface-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">Observe viewport</button>
+      <button type="button" disabled class="min-h-11 rounded-md border border-subtle px-3 py-2 text-sm text-muted">Actions unavailable</button>
+    </div>
+    <p class="mt-3 text-xs leading-5 text-muted">Pairing unavailable · Revoke requires a future pairing implementation.</p>
+  </article>
+
+  <article id="disconnected" aria-labelledby="disconnected-title" class="min-w-0 rounded-xl border border-subtle bg-surface-raised p-5 shadow-sm">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <span class="text-xs font-semibold uppercase tracking-widest text-muted">Current runtime · design mockup</span>
+      <span class="rounded-md border border-subtle bg-surface-overlay px-2 py-1 text-xs font-semibold">OFF</span>
+    </div>
+    <h2 id="disconnected-title" class="text-lg font-semibold tracking-tight">Disconnected</h2>
+    <p class="mt-2 text-sm leading-6 text-secondary">Sharing is off. A new explicit share confirmation is required.</p>
+    <dl class="my-5 space-y-3 border-y border-subtle py-4 text-sm">
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Live session</dt><dd class="font-medium">disconnected</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Authority</dt><dd class="font-medium">none</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Selected tab</dt><dd class="font-medium">None</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Desktop</dt><dd class="font-medium">unavailable</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Actions</dt><dd class="font-medium">unsupported</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Last error</dt><dd class="break-all font-mono text-xs">None</dd></div>
+    </dl>
+    <p role="status" aria-live="polite" aria-atomic="true" class="mb-4 text-xs leading-5 text-muted">Last operation: not available in worker projection.</p>
+    <div class="flex flex-wrap gap-2">
+      
+      <button type="button" data-demo="disconnected" class="min-h-11 rounded-md border border-strong px-3 py-2 text-sm font-medium hover:bg-surface-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">Share current tab</button>
+      <button type="button" disabled class="min-h-11 rounded-md border border-subtle px-3 py-2 text-sm text-muted">Actions unavailable</button>
+    </div>
+    <p class="mt-3 text-xs leading-5 text-muted">Pairing unavailable · Revoke requires a future pairing implementation.</p>
+  </article>
+
+  <article id="connecting" aria-labelledby="connecting-title" class="min-w-0 rounded-xl border border-subtle bg-surface-raised p-5 shadow-sm">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <span class="text-xs font-semibold uppercase tracking-widest text-muted">Current runtime · design mockup</span>
+      <span class="rounded-md border border-subtle bg-surface-overlay px-2 py-1 text-xs font-semibold">OFF</span>
+    </div>
+    <h2 id="connecting-title" class="text-lg font-semibold tracking-tight">Connecting</h2>
+    <p class="mt-2 text-sm leading-6 text-secondary">Attaching to the selected tab. Observation is not authorized until attachment succeeds.</p>
+    <dl class="my-5 space-y-3 border-y border-subtle py-4 text-sm">
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Live session</dt><dd class="font-medium">connecting</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Authority</dt><dd class="font-medium">none</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Selected tab</dt><dd class="font-medium">Tab 42 · fixture</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Desktop</dt><dd class="font-medium">unavailable</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Actions</dt><dd class="font-medium">unsupported</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Last error</dt><dd class="break-all font-mono text-xs">None</dd></div>
+    </dl>
+    <p role="status" aria-live="polite" aria-atomic="true" class="mb-4 text-xs leading-5 text-muted">Last operation: share pending.</p>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" data-demo="connecting" class="min-h-11 rounded-md border border-strong px-3 py-2 text-sm font-medium hover:bg-surface-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring border-state-danger">Disconnect</button>
+      
+      <button type="button" disabled class="min-h-11 rounded-md border border-subtle px-3 py-2 text-sm text-muted">Actions unavailable</button>
+    </div>
+    <p class="mt-3 text-xs leading-5 text-muted">Pairing unavailable · Revoke requires a future pairing implementation.</p>
+  </article>
+
+  <article id="observing" aria-labelledby="observing-title" class="min-w-0 rounded-xl border border-subtle bg-surface-raised p-5 shadow-sm">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <span class="text-xs font-semibold uppercase tracking-widest text-muted">Current runtime · design mockup</span>
+      <span class="rounded-md border border-subtle bg-surface-overlay px-2 py-1 text-xs font-semibold">ON</span>
+    </div>
+    <h2 id="observing-title" class="text-lg font-semibold tracking-tight">Observing</h2>
+    <p class="mt-2 text-sm leading-6 text-secondary">Reading the viewport locally. No page interaction or browser actions.</p>
+    <dl class="my-5 space-y-3 border-y border-subtle py-4 text-sm">
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Live session</dt><dd class="font-medium">observing</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Authority</dt><dd class="font-medium">observation</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Selected tab</dt><dd class="font-medium">Tab 42 · fixture</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Desktop</dt><dd class="font-medium">unavailable</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Actions</dt><dd class="font-medium">unsupported</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Last error</dt><dd class="break-all font-mono text-xs">None</dd></div>
+    </dl>
+    <p role="status" aria-live="polite" aria-atomic="true" class="mb-4 text-xs leading-5 text-muted">Last operation: observation in progress.</p>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" data-demo="observing" class="min-h-11 rounded-md border border-strong px-3 py-2 text-sm font-medium hover:bg-surface-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring border-state-danger">Disconnect</button>
+      
+      <button type="button" disabled class="min-h-11 rounded-md border border-subtle px-3 py-2 text-sm text-muted">Actions unavailable</button>
+    </div>
+    <p class="mt-3 text-xs leading-5 text-muted">Pairing unavailable · Revoke requires a future pairing implementation.</p>
+  </article>
+
+  <article id="failed" aria-labelledby="failed-title" class="min-w-0 rounded-xl border border-subtle bg-surface-raised p-5 shadow-sm">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <span class="text-xs font-semibold uppercase tracking-widest text-muted">Current runtime · design mockup</span>
+      <span class="rounded-md border border-subtle bg-surface-overlay px-2 py-1 text-xs font-semibold">!</span>
+    </div>
+    <h2 id="failed-title" class="text-lg font-semibold tracking-tight">Failed</h2>
+    <p class="mt-2 text-sm leading-6 text-secondary">Detachment has not completed. Observation authority is revoked; recovery metadata is retained. Retry Disconnect before sharing another tab.</p>
+    <dl class="my-5 space-y-3 border-y border-subtle py-4 text-sm">
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Live session</dt><dd class="font-medium">failed</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Authority</dt><dd class="font-medium">none</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Selected tab</dt><dd class="font-medium">None</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Desktop</dt><dd class="font-medium">unavailable</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Actions</dt><dd class="font-medium">unsupported</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Last error</dt><dd class="break-all font-mono text-xs">TIMEOUT</dd></div>
+    <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Cleanup pending</dt><dd class="font-medium">true</dd></div></dl>
+    <p role="status" aria-live="polite" aria-atomic="true" class="mb-4 text-xs leading-5 text-muted">Last operation: not available in worker projection.</p>
+    <div class="flex flex-wrap gap-2">
+      
+      <button type="button" data-demo="failed" class="min-h-11 rounded-md border border-strong px-3 py-2 text-sm font-medium hover:bg-surface-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">Retry Disconnect</button>
+      <button type="button" disabled class="min-h-11 rounded-md border border-subtle px-3 py-2 text-sm text-muted">Share unavailable</button>
+    </div>
+    <p class="mt-3 text-xs leading-5 text-muted">Pairing unavailable · Revoke requires a future pairing implementation.</p>
+  </article>
+
+  <article id="denied" aria-labelledby="denied-title" class="min-w-0 rounded-xl border border-subtle bg-surface-raised p-5 shadow-sm">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <span class="text-xs font-semibold uppercase tracking-widest text-muted">Current runtime · design mockup</span>
+      <span class="rounded-md border border-subtle bg-surface-overlay px-2 py-1 text-xs font-semibold">!</span>
+    </div>
+    <h2 id="denied-title" class="text-lg font-semibold tracking-tight">Permission denied</h2>
+    <p class="mt-2 text-sm leading-6 text-secondary">Attachment failed. Check browser permission or policy before explicitly trying again.</p>
+    <dl class="my-5 space-y-3 border-y border-subtle py-4 text-sm">
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Live session</dt><dd class="font-medium">denied</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Authority</dt><dd class="font-medium">none</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Selected tab</dt><dd class="font-medium">None</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Desktop</dt><dd class="font-medium">unavailable</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Actions</dt><dd class="font-medium">unsupported</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Last error</dt><dd class="break-all font-mono text-xs">FAILED</dd></div>
+    </dl>
+    <p role="status" aria-live="polite" aria-atomic="true" class="mb-4 text-xs leading-5 text-muted">Last operation: not available in worker projection.</p>
+    <div class="flex flex-wrap gap-2">
+      
+      <button type="button" data-demo="denied" class="min-h-11 rounded-md border border-strong px-3 py-2 text-sm font-medium hover:bg-surface-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">Share current tab</button>
+      <button type="button" disabled class="min-h-11 rounded-md border border-subtle px-3 py-2 text-sm text-muted">Actions unavailable</button>
+    </div>
+    <p class="mt-3 text-xs leading-5 text-muted">Pairing unavailable · Revoke requires a future pairing implementation.</p>
+  </article>
+
+  <article id="stale" aria-labelledby="stale-title" class="min-w-0 rounded-xl border border-subtle bg-surface-raised p-5 shadow-sm">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <span class="text-xs font-semibold uppercase tracking-widest text-muted">Current runtime · design mockup</span>
+      <span class="rounded-md border border-subtle bg-surface-overlay px-2 py-1 text-xs font-semibold">!</span>
+    </div>
+    <h2 id="stale-title" class="text-lg font-semibold tracking-tight">Stale · sharing stopped</h2>
+    <p class="mt-2 text-sm leading-6 text-secondary">The selected tab or document changed. Old observations cannot be used.</p>
+    <dl class="my-5 space-y-3 border-y border-subtle py-4 text-sm">
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Live session</dt><dd class="font-medium">stale</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Authority</dt><dd class="font-medium">none</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Selected tab</dt><dd class="font-medium">None</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Desktop</dt><dd class="font-medium">unavailable</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Actions</dt><dd class="font-medium">unsupported</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Last error</dt><dd class="break-all font-mono text-xs">STALE</dd></div>
+    </dl>
+    <p role="status" aria-live="polite" aria-atomic="true" class="mb-4 text-xs leading-5 text-muted">Last operation: not available in worker projection.</p>
+    <div class="flex flex-wrap gap-2">
+      
+      <button type="button" data-demo="stale" class="min-h-11 rounded-md border border-strong px-3 py-2 text-sm font-medium hover:bg-surface-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">Share current tab</button>
+      <button type="button" disabled class="min-h-11 rounded-md border border-subtle px-3 py-2 text-sm text-muted">Actions unavailable</button>
+    </div>
+    <p class="mt-3 text-xs leading-5 text-muted">Pairing unavailable · Revoke requires a future pairing implementation.</p>
+  </article>
+
+  <article id="unsupported" aria-labelledby="unsupported-title" class="min-w-0 rounded-xl border border-subtle bg-surface-raised p-5 shadow-sm">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <span class="text-xs font-semibold uppercase tracking-widest text-muted">Current runtime · design mockup</span>
+      <span class="rounded-md border border-subtle bg-surface-overlay px-2 py-1 text-xs font-semibold">!</span>
+    </div>
+    <h2 id="unsupported-title" class="text-lg font-semibold tracking-tight">Unsupported page</h2>
+    <p class="mt-2 text-sm leading-6 text-secondary">Select an ordinary HTTP(S), non-incognito page, then open the popup again.</p>
+    <dl class="my-5 space-y-3 border-y border-subtle py-4 text-sm">
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Live session</dt><dd class="font-medium">unsupported</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Authority</dt><dd class="font-medium">none</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Selected tab</dt><dd class="font-medium">None</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Desktop</dt><dd class="font-medium">unavailable</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Actions</dt><dd class="font-medium">unsupported</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Last error</dt><dd class="break-all font-mono text-xs">UNSUPPORTED</dd></div>
+    </dl>
+    <p role="status" aria-live="polite" aria-atomic="true" class="mb-4 text-xs leading-5 text-muted">Last operation: not available in worker projection.</p>
+    <div class="flex flex-wrap gap-2">
+      
+      
+      <button type="button" disabled class="min-h-11 rounded-md border border-subtle px-3 py-2 text-sm text-muted">Actions unavailable</button>
+    </div>
+    <p class="mt-3 text-xs leading-5 text-muted">Pairing unavailable · Revoke requires a future pairing implementation.</p>
+  </article>
+
+
+<article id="disconnecting" aria-labelledby="disconnecting-title" class="min-w-0 rounded-xl border border-subtle bg-surface-raised p-5 shadow-sm">
+<h2 id="disconnecting-title" class="text-lg font-semibold tracking-tight">Disconnecting</h2>
+<p class="mt-2 text-sm leading-6 text-secondary">Authority is already revoked. Waiting for Chrome to confirm debugger detachment; a new share is blocked.</p>
+<dl class="my-5 space-y-3 border-y border-subtle py-4 text-sm">
+<div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Live session</dt><dd>disconnecting</dd></div>
+<div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Authority</dt><dd>none</dd></div>
+<div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Cleanup pending</dt><dd>true</dd></div></dl>
+<p role="status" aria-live="polite" class="text-xs text-muted">Detaching. If this fails, Retry Disconnect becomes available.</p>
+<button type="button" disabled class="mt-4 min-h-11 rounded-md border border-subtle px-3 py-2 text-sm text-muted">Share unavailable</button>
+</article>
+  </div>
+  <h2 id="proposed-heading" class="text-xl font-semibold">Proposed pairing · not implemented</h2>
+  <p class="text-sm leading-6 text-secondary">Pairing is separate from live session and authority. No fixture grants action authorization. Disconnect ends a session; Revoke additionally deletes pairing and invalidates grants.</p>
+  <div class="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+  <article id="unpaired" aria-labelledby="unpaired-title" class="min-w-0 rounded-xl border border-subtle bg-surface-raised p-5 shadow-sm">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <span class="text-xs font-semibold uppercase tracking-widest text-muted">Proposed · not implemented</span>
+      <span class="rounded-md border border-subtle bg-surface-overlay px-2 py-1 text-xs font-semibold">OFF</span>
+    </div>
+    <h2 id="unpaired-title" class="text-lg font-semibold tracking-tight">Unpaired</h2>
+    <p class="mt-2 text-sm leading-6 text-secondary">Proposed: initiate pairing on both devices. Pairing alone never authorizes observation or actions.</p>
+    <dl class="my-5 space-y-3 border-y border-subtle py-4 text-sm">
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Live session</dt><dd class="font-medium">disconnected</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Authority</dt><dd class="font-medium">none</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Selected tab</dt><dd class="font-medium">None</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Desktop</dt><dd class="font-medium">Proposed pairing only</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Actions</dt><dd class="font-medium">unsupported</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Last error</dt><dd class="break-all font-mono text-xs">None</dd></div>
+    </dl>
+    <p role="status" aria-live="polite" aria-atomic="true" class="mb-4 text-xs leading-5 text-muted">Last operation: not available in worker projection.</p>
+    <div class="flex flex-wrap gap-2">
+      
+      <button type="button" data-demo="unpaired" class="min-h-11 rounded-md border border-strong px-3 py-2 text-sm font-medium hover:bg-surface-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">Pair desktop</button>
+      <button type="button" disabled class="min-h-11 rounded-md border border-subtle px-3 py-2 text-sm text-muted">Actions unavailable</button>
+    </div>
+    
+  </article>
+
+  <article id="waiting" aria-labelledby="waiting-title" class="min-w-0 rounded-xl border border-subtle bg-surface-raised p-5 shadow-sm">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <span class="text-xs font-semibold uppercase tracking-widest text-muted">Proposed · not implemented</span>
+      <span class="rounded-md border border-subtle bg-surface-overlay px-2 py-1 text-xs font-semibold">OFF</span>
+    </div>
+    <h2 id="waiting-title" class="text-lg font-semibold tracking-tight">Waiting for approval</h2>
+    <p class="mt-2 text-sm leading-6 text-secondary">Proposed: compare the matching code in both apps within 120 seconds. Example code: MAPLE · RIVER.</p>
+    <dl class="my-5 space-y-3 border-y border-subtle py-4 text-sm">
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Live session</dt><dd class="font-medium">disconnected</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Authority</dt><dd class="font-medium">none</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Selected tab</dt><dd class="font-medium">None</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Desktop</dt><dd class="font-medium">Proposed pairing only</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Actions</dt><dd class="font-medium">unsupported</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Last error</dt><dd class="break-all font-mono text-xs">None</dd></div>
+    </dl>
+    <p role="status" aria-live="polite" aria-atomic="true" class="mb-4 text-xs leading-5 text-muted">Last operation: not available in worker projection.</p>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" data-demo="waiting" class="min-h-11 rounded-md border border-strong px-3 py-2 text-sm font-medium hover:bg-surface-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring border-state-danger">Cancel pairing</button>
+      <button type="button" data-demo="waiting" class="min-h-11 rounded-md border border-strong px-3 py-2 text-sm font-medium hover:bg-surface-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">Confirm matching code</button>
+      <button type="button" disabled class="min-h-11 rounded-md border border-subtle px-3 py-2 text-sm text-muted">Actions unavailable</button>
+    </div>
+    
+  </article>
+
+  <article id="paired" aria-labelledby="paired-title" class="min-w-0 rounded-xl border border-subtle bg-surface-raised p-5 shadow-sm">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <span class="text-xs font-semibold uppercase tracking-widest text-muted">Proposed · not implemented</span>
+      <span class="rounded-md border border-subtle bg-surface-overlay px-2 py-1 text-xs font-semibold">OFF</span>
+    </div>
+    <h2 id="paired-title" class="text-lg font-semibold tracking-tight">Paired · disconnected</h2>
+    <p class="mt-2 text-sm leading-6 text-secondary">Proposed: saved pairing is not a live session. Fresh selected-tab consent is still required.</p>
+    <dl class="my-5 space-y-3 border-y border-subtle py-4 text-sm">
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Live session</dt><dd class="font-medium">disconnected</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Authority</dt><dd class="font-medium">none</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Selected tab</dt><dd class="font-medium">None</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Desktop</dt><dd class="font-medium">Proposed pairing only</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Actions</dt><dd class="font-medium">unsupported</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Last error</dt><dd class="break-all font-mono text-xs">None</dd></div>
+    </dl>
+    <p role="status" aria-live="polite" aria-atomic="true" class="mb-4 text-xs leading-5 text-muted">Last operation: not available in worker projection.</p>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" data-demo="paired" class="min-h-11 rounded-md border border-strong px-3 py-2 text-sm font-medium hover:bg-surface-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring border-state-danger">Revoke pairing</button>
+      <button type="button" data-demo="paired" class="min-h-11 rounded-md border border-strong px-3 py-2 text-sm font-medium hover:bg-surface-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">Share current tab</button>
+      <button type="button" disabled class="min-h-11 rounded-md border border-subtle px-3 py-2 text-sm text-muted">Actions unavailable</button>
+    </div>
+    
+  </article>
+
+  <article id="revoked" aria-labelledby="revoked-title" class="min-w-0 rounded-xl border border-subtle bg-surface-raised p-5 shadow-sm">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <span class="text-xs font-semibold uppercase tracking-widest text-muted">Proposed · not implemented</span>
+      <span class="rounded-md border border-subtle bg-surface-overlay px-2 py-1 text-xs font-semibold">OFF</span>
+    </div>
+    <h2 id="revoked-title" class="text-lg font-semibold tracking-tight">Pairing revoked</h2>
+    <p class="mt-2 text-sm leading-6 text-secondary">Proposed: credentials, sessions, pending work and action grants are invalidated. Nothing restores automatically.</p>
+    <dl class="my-5 space-y-3 border-y border-subtle py-4 text-sm">
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Live session</dt><dd class="font-medium">disconnected</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Authority</dt><dd class="font-medium">none</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Selected tab</dt><dd class="font-medium">None</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Desktop</dt><dd class="font-medium">Proposed pairing only</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Actions</dt><dd class="font-medium">unsupported</dd></div>
+      <div class="flex flex-wrap justify-between gap-2"><dt class="text-muted">Last error</dt><dd class="break-all font-mono text-xs">None</dd></div>
+    </dl>
+    <p role="status" aria-live="polite" aria-atomic="true" class="mb-4 text-xs leading-5 text-muted">Last operation: not available in worker projection.</p>
+    <div class="flex flex-wrap gap-2">
+      
+      <button type="button" data-demo="revoked" class="min-h-11 rounded-md border border-strong px-3 py-2 text-sm font-medium hover:bg-surface-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">Pair again</button>
+      <button type="button" disabled class="min-h-11 rounded-md border border-subtle px-3 py-2 text-sm text-muted">Actions unavailable</button>
+    </div>
+    
+  </article>
+  </div>
+  <section id="narrow" aria-labelledby="narrow-heading" class="w-full max-w-xs space-y-3 rounded-xl border border-subtle bg-surface-raised p-5">
+    <p class="text-xs font-semibold uppercase tracking-widest text-muted">Proposed metadata · narrow fixture</p>
+    <h2 id="narrow-heading" class="text-lg font-semibold">Selected tab</h2>
+    <p class="break-words text-sm leading-6">QuarterlyResearchAndPlanningDocumentWithAnIntentionallyUnbrokenVeryLongTitleForOverflowReview — customer feedback and accessibility follow-up</p>
+    <p class="text-xs leading-5 text-muted">Title is fixture-only. Current SessionProjection supplies tabId, not title. No unrelated tabs are shown.</p>
+    <button type="button" data-demo="narrow" class="min-h-11 rounded-md border border-strong px-3 py-2 text-sm font-medium hover:bg-surface-overlay focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring w-full border-state-danger">Disconnect</button>
+  </section>
+  <p id="demo-feedback" role="status" aria-live="polite" aria-atomic="true" class="rounded-md border border-subtle bg-surface-overlay p-4 text-sm">Interactive review: controls only announce simulated intent. No pairing, sharing or revocation occurs.</p>
+</section>
