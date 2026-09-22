@@ -1,12 +1,6 @@
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { execFileSync } from 'node:child_process';
+import { cp, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 const destination=resolve(process.argv[2]??'artifacts/source');
 await mkdir(destination,{recursive:true});
-for(const item of ['package.json','package-lock.json','tsconfig.json','eslint.config.mjs','manifest.json','src','public','scripts','tests','vendor','.github','docs'])await cp(item,destination+'/'+item,{recursive:true});
-const pkg=JSON.parse(await readFile(destination+'/package.json','utf8'));
-pkg.dependencies['@kazibee-internal/browser-pairing']='file:vendor/kazibee-internal-browser-pairing-0.1.0.tgz';
-pkg.dependencies['@kazibee/chrome-browser-hybrid']='file:vendor/kazibee-chrome-browser-hybrid-0.1.0.tgz';
-await writeFile(destination+'/package.json',JSON.stringify(pkg,null,2)+'\n');
-execFileSync('npm',['install','--package-lock-only','--ignore-scripts','--no-audit','--no-fund'],{cwd:destination,stdio:'inherit'});
-console.log('Standalone review source staged at '+destination+'; development links unchanged');
+for(const item of ['package.json','package-lock.json','tsconfig.json','eslint.config.mjs','manifest.json','src','public','scripts','tests','.github','docs'])await cp(item,destination+'/'+item,{recursive:true});
+console.log('Standalone review source staged at '+destination);

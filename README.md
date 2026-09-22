@@ -158,9 +158,6 @@ Uninstall the extension via chrome://extensions. If installed, remove the native
 host through the desktop browser_native.uninstall operation as well.
 Developer mode is for development only, not the intended production distribution.
 
-The browser-safe dependency is a reproducible local package artifact under `vendor/`,
-built by the owning `kazibee_packages/chrome-browser/src/hybrid/pack.mjs`. Its source
-is not duplicated here; see the package artifact provenance in `dist/provenance.json`.
 Protocol prototypes under `src/protocol` are tested but not connected to the worker.
 
 The extension pairing controls use the same shared contract as the Desktop host-only

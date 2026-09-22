@@ -1,7 +1,7 @@
 import tseslint from 'typescript-eslint';
 import globals from 'globals';
 export default [
-  { ignores: ['node_modules/**', 'dist/**', 'vendor/**', 'artifacts/**', '.test-build/**'] },
+  { ignores: ['node_modules/**', 'dist/**', 'artifacts/**', '.test-build/**'] },
   ...tseslint.configs.recommended,
   { files: ['**/*.mjs'], languageOptions: { globals: { ...globals.node, ...globals.browser } },
     rules: { '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }] } },

@@ -1,4 +1,4 @@
-import { mkdtemp, rm, readFile, readdir } from 'node:fs/promises';
+import { mkdtemp, rm, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -14,6 +14,5 @@ try {
  const expected=createHash('sha256').update(await readFile('artifacts/'+name)).digest('hex');
  const actual=createHash('sha256').update(await readFile(temp+'/artifacts/'+name)).digest('hex');
  if(actual!==expected)throw Error('Clean artifact differs');
- const entries=await readdir(temp+'/vendor');if(entries.length!==2)throw Error('Unexpected vendor inputs');
  console.log('Isolated npm ci + verify + package matched ZIP SHA256 '+actual);
 } finally {await rm(temp,{recursive:true,force:true});}
