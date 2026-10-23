@@ -1,5 +1,10 @@
 # Store submission and user guide draft
 
+> **Superseded 2026-09-22.** This draft describes the earlier native-messaging /
+> pairing design (extension 0.1.0). The shipped extension uses a loopback
+> WebSocket with no pairing. Current submission material is in
+> [chrome-web-store-submission.md](chrome-web-store-submission.md). Kept for history.
+
 **Unpublished review draft.** Publisher account, visibility, support/security
 contacts, hosted privacy-policy URL, independent review, compatible signed desktop
 installer and Store-approved artifact are not supplied. These are concrete release

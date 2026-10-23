@@ -3,14 +3,18 @@
 An installable browser companion for Kazibee that works with users' existing
 Chrome profiles, tabs, and signed-in sessions.
 
-**Status:** paired-browser development implementation; not release-ready. Manifest V3,
-selected-tab lifecycle, authenticated desktop pairing/revocation, exact screenshot
-transfer, retained candidate resolution and strict inventory projection are implemented.
-The paired desktop runs YOLO/Apple Vision on the captured image. Separately approved,
-one-use programmatic DOM actions are implemented; observation alone never grants action authority.
-Desktop Browser Settings still requires design approval and implementation. Packaged
-pairing, the broader live-site matrix and Store distribution remain separate gates.
-See [current ticket status](docs/ticket-ledger.md) and [verification history](docs/verification.md).
+**Status (2026-09-22):** Manifest V3 extension 0.2.0, preparing an **unlisted Chrome
+Web Store** release, public listing later. The worker auto-connects to the Kazibee
+desktop app over a loopback WebSocket (`ws://127.0.0.1:47831–47835/kazibee-browser`)
+and exposes tabs, navigate, observe, click, type, press, scroll, back and screenshot.
+There is no pairing step, no extension-side storage and no remote server.
+Submission checklist, listing copy and permission justifications:
+[docs/chrome-web-store-submission.md](docs/chrome-web-store-submission.md).
+
+Older docs (`architecture-v1.md`, `native-pairing.md`, `protocol.md`,
+`ticket-ledger.md`, `verification.md`, `store-release-draft.md`,
+`security-and-release-review.md`) describe the earlier native-messaging/pairing
+design and are kept as history; they do not describe the shipped manifest.
 
 ## Purpose
 
@@ -114,8 +118,12 @@ the YouTube/Gmail integration already works.
 
 ## Development and distribution
 
-Development uses Chrome's **Load unpacked** flow with the generated `dist/` directory. Production is intended to be a real user-installable extension, with Chrome
-Web Store packaging and review requirements addressed before release.
+Development uses Chrome's **Load unpacked** flow with the generated `dist/` directory.
+Distribution goes through the Chrome Web Store (unlisted first); `npm run package`
+produces the reproducible upload ZIP under `artifacts/` and
+[docs/chrome-web-store-submission.md](docs/chrome-web-store-submission.md) lists
+the remaining owner tasks (developer account, privacy policy URL, support email,
+reviewer desktop build, icon).
 
 This directory is an independent Git repository nested inside `noego_manager`.
 Origin: `git@github.com:kazibee/kazibee_chrome_extension.git`.

@@ -16,9 +16,8 @@ jobs:
       - run: node scripts/stage-source.mjs /tmp/kazibee-review-source
       - run: cp -R /tmp/kazibee-review-source/. .
       - run: npm ci --ignore-scripts
-      - run: npm run verify
       - run: npx playwright install chromium
-      - run: npm run test:browser
+      - run: npm run verify
       - run: node scripts/package.mjs
       - run: node scripts/verify-clean.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

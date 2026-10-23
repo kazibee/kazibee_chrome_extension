@@ -10,3 +10,4 @@ artifacts/
 playwright-report/
 test-results/
 dist-test/
+labs/visible-assets/out-*.png

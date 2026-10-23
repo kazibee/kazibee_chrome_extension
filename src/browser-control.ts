@@ -39,10 +39,12 @@ export class BrowserControl {
       case 'navigate': return this.navigate(this.string(params, 'url'), this.optionalTab(params));
       case 'observe': return this.observe(await this.resolveTab(params));
       case 'click': return this.click(await this.resolveTab(params), this.integer(params, 'id'));
+      case 'hover': return this.hover(await this.resolveTab(params), this.integer(params, 'id'));
       case 'type': return this.type(await this.resolveTab(params), this.integer(params, 'id'), this.string(params, 'text'), params.clear === true);
       case 'press': return this.press(await this.resolveTab(params), this.key(params));
       case 'scroll': return this.scroll(await this.resolveTab(params), typeof params.deltaY === 'number' ? params.deltaY : 600, Number.isSafeInteger(params.id) ? params.id as number : null);
       case 'back': return this.back(await this.resolveTab(params));
+      case 'close': return this.close(this.integer(params, 'tabId'));
       case 'screenshot': return this.screenshot(await this.resolveTab(params));
       default: throw new ControlError('UNKNOWN_METHOD', 'Unknown method ' + method);
     }
@@ -87,6 +89,14 @@ export class BrowserControl {
     // A submit control whose synthetic click did not submit: submit its form the way the click would have (live 2026-09-20: Wikipedia's Search button, DuckDuckGo's Enter).
     const submitted = point.submits && !(await this.changedSince(tabId, before)) ? await this.submitFormOf(tabId, id) : false;
     return { ...(await this.observe(tabId)), navigated: await this.changedSince(tabId, before), submitted };
+  }
+
+  /** Moves the pointer onto the element without pressing, so :hover styles, mouseover/mouseenter menus and tooltips open; the observation shows what appeared. */
+  private async hover(tabId: number, id: number) {
+    const point = await this.locate(tabId, id);
+    await this.attach(tabId);
+    await this.send(tabId, 'Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x, y: point.y });
+    return { ...(await this.observe(tabId)), hovered: id };
   }
 
   private async type(tabId: number, id: number, text: string, clear: boolean) {
@@ -139,6 +149,16 @@ export class BrowserControl {
     await chrome.tabs.goBack(tabId);
     await this.awaitLoad(tabId).catch(() => {});
     return this.observe(tabId);
+  }
+
+  /** Closes one tab named explicitly by id (never the implicit last/active tab) and returns the tabs still open. */
+  private async close(tabId: number) {
+    const tab = await chrome.tabs.get(tabId).catch(() => null);
+    if (tab?.id === undefined) throw new ControlError('NO_TAB', 'Tab ' + tabId + ' is not open; call tabs for current ids');
+    if (this.attached.has(tabId)) { await chrome.debugger.detach({ tabId }).catch(() => {}); this.attached.delete(tabId); }
+    await chrome.tabs.remove(tabId);
+    if (this.lastTabId === tabId) this.lastTabId = null;
+    return { closed: tabId, ...(await this.tabs()) };
   }
 
   private async screenshot(tabId: number) {

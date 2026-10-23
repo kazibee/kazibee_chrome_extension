@@ -1,5 +1,12 @@
 # Security, privacy and release review — 2026-09-19
 
+> **Partly superseded 2026-09-22.** The pairing, native-messaging, activeTab and
+> storage claims below describe the earlier design and do not apply to the shipped
+> 0.2.0 artifact. The current permission set, data flow and open security question
+> (unauthenticated loopback transport) are recorded in
+> [chrome-web-store-submission.md](chrome-web-store-submission.md). Test counts and
+> hashes below refer to the earlier codebase.
+
 Status: local implementation review; **not independent reviewer sign-off** and not
 permission to publish. Tickets #15–17 remain open until their external gates pass.
 
@@ -37,11 +44,19 @@ from process memory, swap, crash dumps or third-party desktop/model storage.
 
 ## Permission and dependency rationale
 
-- activeTab: explicit user-selected tab access; no all-sites host permission.
-- debugger: screenshot, fixed browser evidence evaluation, and approved page-local input.
-- nativeMessaging: authenticated transport to the installed paired desktop host.
-- storage: pairing identity and cleanup metadata.
+Shipped 0.2.0 manifest (see `manifest.json`, enforced by `tests/manifest.test.mjs`
+and `scripts/inspect-artifact.mjs`):
+
+- tabs: list/open/navigate tabs and track close/load for the desktop-selected target.
+- scripting: inject bundled functions from `src/page-scripts.ts` into the target tab.
+- debugger: screenshots and trusted input via CDP while a tab is controlled.
+- alarms: 30 s keepalive so the MV3 worker re-establishes the loopback link.
+- host_permissions `<all_urls>`: required for scripting/debugger on any user-chosen site.
+- No storage, nativeMessaging or activeTab. Transport is `ws://127.0.0.1:<port>`.
 - CSP: self scripts only, no eval or remote executable resources. Incognito disabled.
+
+Historical rationale for the earlier design (activeTab / nativeMessaging / storage)
+is retained in `architecture-v1.md`.
 
 Bundled runtime: owned browser-pairing and browser-hybrid packages plus Zod 4.3.6
 (MIT, notice included). Build tools are development dependencies and absent from

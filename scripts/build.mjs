@@ -43,5 +43,5 @@ for (const name of Object.keys(result.metafile.inputs).sort()) {
   if (name.startsWith('<define:')) continue; // esbuild's pseudo-input for `define`, not a file
   inputs[name] = createHash('sha256').update(await readFile(name)).digest('hex');
 }
-await writeFile(outdir+'/provenance.json',JSON.stringify({ version:pkg.version, protocolVersion:1, capabilities:['tabs','navigate','observe','click','type','press','scroll','back','screenshot'], inputs, ...(bridgePorts.length ? { bridgePorts } : {}) },null,2)+'\n');
+await writeFile(outdir+'/provenance.json',JSON.stringify({ version:pkg.version, protocolVersion:1, capabilities:['tabs','navigate','observe','click','hover','type','press','scroll','back','close','screenshot'], inputs, ...(bridgePorts.length ? { bridgePorts } : {}) },null,2)+'\n');
 console.log('Built local Manifest V3 extension into '+outdir+'; '+Object.keys(inputs).length+' audited inputs'+(bridgePorts.length ? '; bridge ports '+bridgePorts.join(',') : ''));

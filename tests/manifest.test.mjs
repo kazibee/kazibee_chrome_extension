@@ -7,7 +7,7 @@ test('manifest declares exactly the permissions the worker uses', async () => {
   const pkg = JSON.parse(await readFile('package.json', 'utf8'));
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.version, pkg.version);
-  assert.deepEqual(manifest.permissions, ['tabs', 'debugger', 'scripting', 'storage', 'alarms']);
+  assert.deepEqual(manifest.permissions, ['tabs', 'debugger', 'scripting', 'alarms']);
   assert.deepEqual(manifest.host_permissions, ['<all_urls>']);
   assert.equal(manifest.content_scripts, undefined);
   assert.equal(manifest.externally_connectable, undefined);
