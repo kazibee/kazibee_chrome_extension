@@ -166,13 +166,19 @@ export function observePage(maxElements: number, maxText: number): PageObservati
     // Rank by controls blocked (the `covers` contract); sample votes only break ties.
     const [[top]] = [...coverCounts.entries()].sort((a, b) => b[1] - a[1] || (coverVotes.get(b[0]) ?? 0) - (coverVotes.get(a[0]) ?? 0));
     const isDialog = (layer: Element) => layer.matches(DIALOG);
-    const box = top.getBoundingClientRect();
+    /** Viewport-clipped bounds: a panel wider than a narrow window is still judged by what is on screen. */
+    const clip = (layer: Element) => {
+      const r = layer.getBoundingClientRect();
+      const left = Math.max(r.left, 0), top = Math.max(r.top, 0), right = Math.min(r.right, innerWidth), bottom = Math.min(r.bottom, innerHeight);
+      return { left, top, right, bottom, width: Math.max(0, right - left), height: Math.max(0, bottom - top) };
+    };
+    const box = clip(top);
     // Evidence of a backdrop: anonymous (no dialog role, label, or text) and spanning at least half the viewport.
     const backdrop = !isDialog(top) && !labelOf(top) && !clean((top as HTMLElement).innerText)
       && box.width * box.height >= innerWidth * innerHeight / 2;
     // Evidence the reachable layer is that backdrop's pop-up: it lies inside the backdrop yet stays reachable, so it is drawn above it.
     const inside = (layer: Element) => {
-      const r = layer.getBoundingClientRect();
+      const r = clip(layer);
       return r.left >= box.left && r.right <= box.right && r.top >= box.top && r.bottom <= box.bottom && r.width * r.height < box.width * box.height;
     };
     const front = backdrop ? [...layers.entries()].filter(([layer]) => inside(layer))

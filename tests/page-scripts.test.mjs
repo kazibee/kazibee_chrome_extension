@@ -170,6 +170,16 @@ test('hits inside shadow DOM count for the enclosing dialog', async () => {
   }
 });
 
+test('a pop-up panel wider than the viewport is still named over its backdrop', async () => {
+  const observed = await observeFixture(`<!doctype html><body style="margin:0">
+    <a href="/deal" style="display:block;width:200px;height:40px">Toy deal</a>
+    <div style="position:fixed;inset:0;background:rgba(0,0,0,.5)"></div>
+    <div style="position:fixed;top:100px;left:100px;width:3000px;height:150px;background:#fff">
+      Choose your Amazon website <a href="/stay" style="display:block">Stay on Amazon.com</a></div></body>`);
+  assert.equal(observed.elements.find(e => e.text === 'Toy deal').occluded, true);
+  assert.match(observed.overlay.text, /Choose your Amazon website/);
+});
+
 function pick(element) {
   assert.ok(element, 'element present in the observation');
   const { tag, type, state, editable, value } = element;
