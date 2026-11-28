@@ -83,10 +83,12 @@ export function observePage(maxElements: number, maxText: number): PageObservati
     while (hit?.shadowRoot) { const inner = hit.shadowRoot.elementFromPoint(x, y); if (!inner || inner === hit) break; hit = inner; }
     return hit;
   };
-  /** The layer a cover hit belongs to: the nearest dialog, else the outermost fixed/sticky ancestor, else the hit itself. */
+  const DIALOG = 'dialog,[role=dialog],[role=alertdialog],[aria-modal=true]';
+  /** The layer a cover hit belongs to: the nearest dialog, else the outermost fixed/sticky ancestor, else the hit itself. Both walks cross shadow roots, matching deepHit. */
   const coverRoot = (hit: Element): Element => {
-    const dialog = hit.closest('dialog,[role=dialog],[role=alertdialog],[aria-modal=true]');
-    if (dialog) return dialog;
+    for (let current: Node | null = hit; current; current = parentOf(current)) {
+      if (current instanceof Element && current.matches(DIALOG)) return current;
+    }
     let root = hit;
     for (let current: Node | null = hit; current && current instanceof Element && current !== document.body; current = parentOf(current)) {
       const position = getComputedStyle(current).position;
@@ -163,11 +165,19 @@ export function observePage(maxElements: number, maxText: number): PageObservati
   if (coverCounts.size) {
     // Rank by controls blocked (the `covers` contract); sample votes only break ties.
     const [[top]] = [...coverCounts.entries()].sort((a, b) => b[1] - a[1] || (coverVotes.get(b[0]) ?? 0) - (coverVotes.get(a[0]) ?? 0));
-    const isDialog = (layer: Element) => layer.matches('dialog,[role=dialog],[role=alertdialog],[aria-modal=true]');
-    // Only an anonymous backdrop (no dialog role, accessible label, or text) is renamed after the reachable layer it fronts.
-    const anonymous = !isDialog(top) && !labelOf(top) && !clean((top as HTMLElement).innerText);
-    const front = [...layers.entries()].sort((a, b) => Number(isDialog(b[0])) - Number(isDialog(a[0])) || b[1] - a[1])[0]?.[0];
-    const named = anonymous && front ? front : top;
+    const isDialog = (layer: Element) => layer.matches(DIALOG);
+    const box = top.getBoundingClientRect();
+    // Evidence of a backdrop: anonymous (no dialog role, label, or text) and spanning at least half the viewport.
+    const backdrop = !isDialog(top) && !labelOf(top) && !clean((top as HTMLElement).innerText)
+      && box.width * box.height >= innerWidth * innerHeight / 2;
+    // Evidence the reachable layer is that backdrop's pop-up: it lies inside the backdrop yet stays reachable, so it is drawn above it.
+    const inside = (layer: Element) => {
+      const r = layer.getBoundingClientRect();
+      return r.left >= box.left && r.right <= box.right && r.top >= box.top && r.bottom <= box.bottom && r.width * r.height < box.width * box.height;
+    };
+    const front = backdrop ? [...layers.entries()].filter(([layer]) => inside(layer))
+      .sort((a, b) => Number(isDialog(b[0])) - Number(isDialog(a[0])) || b[1] - a[1])[0]?.[0] : undefined;
+    const named = front ?? top;
     overlay = { tag: named.tagName.toLowerCase(), role: named.getAttribute('role'), label: labelOf(named),
       text: clean((named as HTMLElement).innerText).slice(0, 300), covers: coverCounts.get(top) ?? 0 };
   }

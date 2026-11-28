@@ -137,6 +137,39 @@ test('the overlay is the layer blocking the most controls, not the most samples'
   assert.equal(observed.overlay.covers, 3);
 });
 
+test('a textless floating widget is not renamed after an unrelated sticky nav', async () => {
+  const observed = await observeFixture(`<!doctype html><body style="margin:0">
+    <nav style="position:sticky;top:0;background:#eee"><a href="/a">Home</a></nav>
+    <a href="/deal" style="display:block;width:60px;height:40px;margin-top:200px">Deal</a>
+    <div id="fab" style="position:fixed;left:0;top:180px;width:100px;height:100px;background:#09f"></div></body>`);
+  assert.equal(observed.elements.find(e => e.text === 'Deal').occluded, true);
+  assert.equal(observed.elements.find(e => e.text === 'Home').occluded, false);
+  assert.equal(observed.overlay.tag, 'div');
+  assert.equal(observed.overlay.role, null);
+  assert.equal(observed.overlay.covers, 1);
+});
+
+test('hits inside shadow DOM count for the enclosing dialog', async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.setContent(`<!doctype html><body style="margin:0">
+      <a href="/deal" style="display:block;width:100px;height:40px">Deal</a>
+      <div role="dialog" aria-label="Promo" style="position:absolute;left:0;top:0;width:300px;height:200px">
+        <x-card></x-card></div></body>`);
+    await page.evaluate(() => {
+      const host = document.querySelector('x-card');
+      host.attachShadow({ mode: 'open' }).innerHTML = '<div style="position:absolute;left:0;top:0;width:300px;height:200px;background:#fff"></div>';
+    });
+    const observed = await page.evaluate(`(${observePage.toString()})(300, 6000)`);
+    assert.equal(observed.elements.find(e => e.text === 'Deal').occluded, true);
+    assert.equal(observed.overlay.role, 'dialog');
+    assert.equal(observed.overlay.label, 'Promo');
+  } finally {
+    await browser.close();
+  }
+});
+
 function pick(element) {
   assert.ok(element, 'element present in the observation');
   const { tag, type, state, editable, value } = element;
