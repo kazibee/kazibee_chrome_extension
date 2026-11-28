@@ -94,33 +94,54 @@ export function observePage(maxElements: number, maxText: number): PageObservati
     }
     return root;
   };
-  const covers = new Map<Element, number>();
-  /** Dialog or fixed layers that hold reachable controls; names a pop-up whose backdrop is a separate, textless element. */
+  /** Sample-weighted votes per cover layer, and how many controls each layer is the dominant cover of. */
+  const coverVotes = new Map<Element, number>();
+  const coverCounts = new Map<Element, number>();
+  /** Dialog or fixed layers that hold reachable controls; names a pop-up whose backdrop is a separate, anonymous element. */
   const layers = new Map<Element, number>();
-  /** Samples the visible part of the box; the control counts as reachable when any sample hits it or its own subtree. */
-  const occludedBy = (element: Element, rect: DOMRect): Element | null => {
+  const bump = (map: Map<Element, number>, key: Element, by = 1) => map.set(key, (map.get(key) ?? 0) + by);
+  /**
+   * Samples the visible part of the box. Reachable (null) when any sample hits the control, its subtree,
+   * or an ancestor (pointer-events:none controls); otherwise the cover layer of every sample, so a widget
+   * over only the center never outweighs the layer covering the rest.
+   */
+  const coverLayers = (element: Element, rect: DOMRect): Map<Element, number> | null => {
     const left = Math.max(rect.left, 0), right = Math.min(rect.right, innerWidth - 1);
     const top = Math.max(rect.top, 0), bottom = Math.min(rect.bottom, innerHeight - 1);
     if (right <= left || bottom <= top) return null;
     const xs = [(left + right) / 2, left + (right - left) * 0.25, left + (right - left) * 0.75];
     const ys = [(top + bottom) / 2, top + (bottom - top) * 0.25, top + (bottom - top) * 0.75];
-    let cover: Element | null = null;
+    const sampled = new Map<Element, number>();
     for (const [x, y] of [[xs[0], ys[0]], [xs[1], ys[1]], [xs[2], ys[1]], [xs[1], ys[2]], [xs[2], ys[2]]]) {
       const hit = deepHit(x, y);
-      // No hit, our own subtree, or one of our ancestors (pointer-events:none controls) all mean reachable.
       if (!hit || isWithin(hit, element) || isWithin(element, hit)) return null;
-      cover ??= hit;
+      bump(sampled, coverRoot(hit));
     }
-    return cover;
+    return sampled;
   };
-  const elements: ObservedElement[] = [];
+  // Scan past the output cap (bounded) so a modal appended after hundreds of covered controls is still found.
+  const candidates: { element: Element; rect: DOMRect; occluded: boolean }[] = [];
   for (const element of document.querySelectorAll(selector)) {
-    if (elements.length >= maxElements) break;
+    if (candidates.length >= maxElements * 4) break;
     const rect = element.getBoundingClientRect();
     if (!visible(element, rect)) continue;
-    const cover = occludedBy(element, rect);
-    if (cover) { const root = coverRoot(cover); covers.set(root, (covers.get(root) ?? 0) + 1); }
-    else { const layer = coverRoot(element); if (layer !== element) layers.set(layer, (layers.get(layer) ?? 0) + 1); }
+    const sampled = coverLayers(element, rect);
+    if (sampled) {
+      for (const [root, votes] of sampled) bump(coverVotes, root, votes);
+      bump(coverCounts, [...sampled.entries()].sort((a, b) => b[1] - a[1])[0][0]);
+    } else { const layer = coverRoot(element); if (layer !== element) bump(layers, layer); }
+    candidates.push({ element, rect, occluded: sampled !== null });
+  }
+  // Over the cap, reachable controls (the overlay's dismiss button) take slots from covered background ones.
+  let kept = candidates;
+  if (candidates.length > maxElements) {
+    const reachable = candidates.filter(candidate => !candidate.occluded).slice(0, maxElements);
+    const covered = candidates.filter(candidate => candidate.occluded).slice(0, maxElements - reachable.length);
+    const keep = new Set([...reachable, ...covered]);
+    kept = candidates.filter(candidate => keep.has(candidate));
+  }
+  const elements: ObservedElement[] = [];
+  for (const { element, rect, occluded } of kept) {
     const id = registry.next++;
     registry.map.set(id, element);
     elements.push({
@@ -135,17 +156,19 @@ export function observePage(maxElements: number, maxText: number): PageObservati
       bounds: [Math.round(rect.left), Math.round(rect.top), Math.round(rect.width), Math.round(rect.height)],
       type: element instanceof HTMLInputElement ? element.type : null,
       state: stateOf(element),
-      occluded: cover !== null,
+      occluded,
     });
   }
   let overlay: PageOverlay | null = null;
-  if (covers.size) {
-    const [[top, count]] = [...covers.entries()].sort((a, b) => b[1] - a[1]);
-    // A bare backdrop has no text; name the reachable layer (the dialog itself) it fronts instead.
-    const front = [...layers.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
-    const named = clean((top as HTMLElement).innerText) ? top : front ?? top;
+  if (coverVotes.size) {
+    const [[top]] = [...coverVotes.entries()].sort((a, b) => b[1] - a[1]);
+    const isDialog = (layer: Element) => layer.matches('dialog,[role=dialog],[role=alertdialog],[aria-modal=true]');
+    // Only an anonymous backdrop (no dialog role, accessible label, or text) is renamed after the reachable layer it fronts.
+    const anonymous = !isDialog(top) && !labelOf(top) && !clean((top as HTMLElement).innerText);
+    const front = [...layers.entries()].sort((a, b) => Number(isDialog(b[0])) - Number(isDialog(a[0])) || b[1] - a[1])[0]?.[0];
+    const named = anonymous && front ? front : top;
     overlay = { tag: named.tagName.toLowerCase(), role: named.getAttribute('role'), label: labelOf(named),
-      text: clean((named as HTMLElement).innerText).slice(0, 300), covers: count };
+      text: clean((named as HTMLElement).innerText).slice(0, 300), covers: coverCounts.get(top) ?? 0 };
   }
   return {
     url: location.href, title: document.title,

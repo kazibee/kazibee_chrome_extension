@@ -79,6 +79,50 @@ test('observePage marks controls a pop-up covers and names the pop-up', async ()
   }
 });
 
+async function observeFixture(html) {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.setContent(html);
+    return await page.evaluate(`(${observePage.toString()})(300, 6000)`);
+  } finally {
+    await browser.close();
+  }
+}
+
+test('a modal appended after the output cap still reports its dismiss control', async () => {
+  const links = Array.from({ length: 320 }, (_, i) => `<a href="/p${i}" style="display:inline-block;width:20px;height:20px">${i}</a>`).join('');
+  const observed = await observeFixture(`<!doctype html><body style="margin:0">${links}
+    <div style="position:fixed;inset:0;background:rgba(0,0,0,.5)"></div>
+    <div style="position:fixed;top:100px;left:100px;width:300px;height:150px;background:#fff">Sign up
+      <button aria-label="Close">x</button></div></body>`);
+  assert.equal(observed.elements.length, 300);
+  const close = observed.elements.find(e => e.label === 'Close');
+  assert.ok(close, 'dismiss button kept within the cap');
+  assert.equal(close.occluded, false);
+  assert.match(observed.overlay.text, /Sign up/);
+});
+
+test('a widget over only the center does not outvote the layer covering the rest', async () => {
+  const observed = await observeFixture(`<!doctype html><body style="margin:0">
+    <a href="/row" style="display:block;width:800px;height:100px">Wide row</a>
+    <div role="dialog" aria-label="Cookie consent" style="position:fixed;inset:0;background:rgba(0,0,0,.3)"></div>
+    <div style="position:fixed;left:350px;top:40px;width:100px;height:20px;background:#fff">Chat</div></body>`);
+  assert.equal(observed.elements.find(e => e.text === 'Wide row').occluded, true);
+  assert.equal(observed.overlay.label, 'Cookie consent');
+});
+
+test('a labelled icon-only dialog is not renamed after an unrelated sticky layer', async () => {
+  const observed = await observeFixture(`<!doctype html><body style="margin:0">
+    <nav style="position:sticky;top:0;z-index:10;background:#eee"><a href="/a">Home</a> <a href="/b">Deals</a></nav>
+    <a href="/deal" style="display:block;width:200px;height:40px;margin-top:100px">Toy deal</a>
+    <div role="dialog" aria-label="Newsletter" style="position:fixed;top:60px;left:0;right:0;bottom:0;background:rgba(0,0,0,.4)">
+      <button aria-label="Dismiss" style="width:20px;height:20px"></button></div></body>`);
+  assert.equal(observed.elements.find(e => e.text === 'Toy deal').occluded, true);
+  assert.equal(observed.overlay.role, 'dialog');
+  assert.equal(observed.overlay.label, 'Newsletter');
+});
+
 function pick(element) {
   assert.ok(element, 'element present in the observation');
   const { tag, type, state, editable, value } = element;
