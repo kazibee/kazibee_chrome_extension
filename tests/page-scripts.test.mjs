@@ -123,6 +123,20 @@ test('a labelled icon-only dialog is not renamed after an unrelated sticky layer
   assert.equal(observed.overlay.label, 'Newsletter');
 });
 
+test('the overlay is the layer blocking the most controls, not the most samples', async () => {
+  // Rows: side panel takes the 25% samples (2), backdrop the other 3 → backdrop dominates 3 rows.
+  // Two small links sit fully under the side panel (5 samples each) → side panel wins 16–9 on samples only.
+  const rows = [0, 1, 2].map(i => `<a href="/r${i}" style="position:absolute;left:0;top:${i * 100}px;width:800px;height:80px">Row ${i}</a>`).join('');
+  const observed = await observeFixture(`<!doctype html><body style="margin:0">${rows}
+    <a href="/s0" style="position:absolute;left:10px;top:400px;width:100px;height:20px">Small 0</a>
+    <a href="/s1" style="position:absolute;left:10px;top:450px;width:100px;height:20px">Small 1</a>
+    <div role="dialog" aria-label="Main" style="position:fixed;inset:0;background:rgba(0,0,0,.3)"></div>
+    <div aria-label="Side" style="position:fixed;left:0;top:0;width:300px;height:600px;background:#fff"></div></body>`);
+  assert.equal(observed.elements.filter(e => e.occluded).length, 5);
+  assert.equal(observed.overlay.label, 'Main');
+  assert.equal(observed.overlay.covers, 3);
+});
+
 function pick(element) {
   assert.ok(element, 'element present in the observation');
   const { tag, type, state, editable, value } = element;

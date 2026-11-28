@@ -160,8 +160,9 @@ export function observePage(maxElements: number, maxText: number): PageObservati
     });
   }
   let overlay: PageOverlay | null = null;
-  if (coverVotes.size) {
-    const [[top]] = [...coverVotes.entries()].sort((a, b) => b[1] - a[1]);
+  if (coverCounts.size) {
+    // Rank by controls blocked (the `covers` contract); sample votes only break ties.
+    const [[top]] = [...coverCounts.entries()].sort((a, b) => b[1] - a[1] || (coverVotes.get(b[0]) ?? 0) - (coverVotes.get(a[0]) ?? 0));
     const isDialog = (layer: Element) => layer.matches('dialog,[role=dialog],[role=alertdialog],[aria-modal=true]');
     // Only an anonymous backdrop (no dialog role, accessible label, or text) is renamed after the reachable layer it fronts.
     const anonymous = !isDialog(top) && !labelOf(top) && !clean((top as HTMLElement).innerText);
