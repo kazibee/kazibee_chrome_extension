@@ -47,6 +47,38 @@ test('observePage reports the input type and a deterministic DOM state for every
   }
 });
 
+// Shaped like Amazon's "Visiting from Canada?" chooser: a textless fixed backdrop plus a
+// separate, roleless fixed panel, with the page's links underneath both.
+const MODAL_FIXTURE = `<!doctype html><title>Modal</title><body style="margin:0">
+  <a href="/deal" style="display:block;width:200px;height:40px">Toy deal</a>
+  <div id="backdrop" style="position:fixed;inset:0;background:rgba(0,0,0,.5)"></div>
+  <div style="position:fixed;top:100px;left:100px;width:300px;height:150px;background:#fff">
+    Choose your Amazon website
+    <a href="/stay" style="display:block">Stay on Amazon.com</a>
+  </div>
+</body>`;
+
+test('observePage marks controls a pop-up covers and names the pop-up', async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.setContent(MODAL_FIXTURE);
+    const observed = await page.evaluate(`(${observePage.toString()})(300, 6000)`);
+    const byText = Object.fromEntries(observed.elements.map(e => [e.text, e]));
+    assert.equal(byText['Toy deal'].occluded, true);
+    assert.equal(byText['Stay on Amazon.com'].occluded, false);
+    assert.equal(observed.overlay.covers, 1);
+    assert.match(observed.overlay.text, /Choose your Amazon website/);
+
+    await page.evaluate(() => document.querySelectorAll('div').forEach(div => div.remove()));
+    const cleared = await page.evaluate(`(${observePage.toString()})(300, 6000)`);
+    assert.equal(cleared.elements[0].occluded, false);
+    assert.equal(cleared.overlay, null);
+  } finally {
+    await browser.close();
+  }
+});
+
 function pick(element) {
   assert.ok(element, 'element present in the observation');
   const { tag, type, state, editable, value } = element;

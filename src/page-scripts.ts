@@ -11,10 +11,15 @@ export type ObservedElement = {
   type: string | null;
   /** Deterministic control state read from the DOM: `checked`/`unchecked`, `selected`, `expanded`/`collapsed`, plus `disabled`; null when none applies. */
   state: string | null;
+  /** True when another element (a modal, cookie banner, sticky header…) covers every sampled point, so a click would land on the cover instead. */
+  occluded: boolean;
 };
+export type PageOverlay = { tag: string; role: string | null; label: string | null; text: string; covers: number };
 export type PageObservation = {
   url: string; title: string; viewport: { width: number; height: number; scrollX: number; scrollY: number; pageHeight: number };
   elements: ObservedElement[]; text: string;
+  /** The layer covering the most occluded controls (typically a modal or pop-up), or null when nothing is covered. */
+  overlay: PageOverlay | null;
 };
 
 export function observePage(maxElements: number, maxText: number): PageObservation {
@@ -67,11 +72,55 @@ export function observePage(maxElements: number, maxText: number): PageObservati
     if (disabled) parts.push('disabled');
     return parts.length ? parts.join(' ') : null;
   };
+  /** Composed parent: crosses shadow-root boundaries so a shadow-hosted hit still belongs to its host. */
+  const parentOf = (node: Node): Node | null => node.parentNode instanceof ShadowRoot ? node.parentNode.host : node.parentNode;
+  const isWithin = (node: Node | null, ancestor: Node): boolean => {
+    for (let current = node; current; current = parentOf(current)) if (current === ancestor) return true;
+    return false;
+  };
+  const deepHit = (x: number, y: number): Element | null => {
+    let hit = document.elementFromPoint(x, y);
+    while (hit?.shadowRoot) { const inner = hit.shadowRoot.elementFromPoint(x, y); if (!inner || inner === hit) break; hit = inner; }
+    return hit;
+  };
+  /** The layer a cover hit belongs to: the nearest dialog, else the outermost fixed/sticky ancestor, else the hit itself. */
+  const coverRoot = (hit: Element): Element => {
+    const dialog = hit.closest('dialog,[role=dialog],[role=alertdialog],[aria-modal=true]');
+    if (dialog) return dialog;
+    let root = hit;
+    for (let current: Node | null = hit; current && current instanceof Element && current !== document.body; current = parentOf(current)) {
+      const position = getComputedStyle(current).position;
+      if (position === 'fixed' || position === 'sticky') root = current;
+    }
+    return root;
+  };
+  const covers = new Map<Element, number>();
+  /** Dialog or fixed layers that hold reachable controls; names a pop-up whose backdrop is a separate, textless element. */
+  const layers = new Map<Element, number>();
+  /** Samples the visible part of the box; the control counts as reachable when any sample hits it or its own subtree. */
+  const occludedBy = (element: Element, rect: DOMRect): Element | null => {
+    const left = Math.max(rect.left, 0), right = Math.min(rect.right, innerWidth - 1);
+    const top = Math.max(rect.top, 0), bottom = Math.min(rect.bottom, innerHeight - 1);
+    if (right <= left || bottom <= top) return null;
+    const xs = [(left + right) / 2, left + (right - left) * 0.25, left + (right - left) * 0.75];
+    const ys = [(top + bottom) / 2, top + (bottom - top) * 0.25, top + (bottom - top) * 0.75];
+    let cover: Element | null = null;
+    for (const [x, y] of [[xs[0], ys[0]], [xs[1], ys[1]], [xs[2], ys[1]], [xs[1], ys[2]], [xs[2], ys[2]]]) {
+      const hit = deepHit(x, y);
+      // No hit, our own subtree, or one of our ancestors (pointer-events:none controls) all mean reachable.
+      if (!hit || isWithin(hit, element) || isWithin(element, hit)) return null;
+      cover ??= hit;
+    }
+    return cover;
+  };
   const elements: ObservedElement[] = [];
   for (const element of document.querySelectorAll(selector)) {
     if (elements.length >= maxElements) break;
     const rect = element.getBoundingClientRect();
     if (!visible(element, rect)) continue;
+    const cover = occludedBy(element, rect);
+    if (cover) { const root = coverRoot(cover); covers.set(root, (covers.get(root) ?? 0) + 1); }
+    else { const layer = coverRoot(element); if (layer !== element) layers.set(layer, (layers.get(layer) ?? 0) + 1); }
     const id = registry.next++;
     registry.map.set(id, element);
     elements.push({
@@ -86,12 +135,22 @@ export function observePage(maxElements: number, maxText: number): PageObservati
       bounds: [Math.round(rect.left), Math.round(rect.top), Math.round(rect.width), Math.round(rect.height)],
       type: element instanceof HTMLInputElement ? element.type : null,
       state: stateOf(element),
+      occluded: cover !== null,
     });
+  }
+  let overlay: PageOverlay | null = null;
+  if (covers.size) {
+    const [[top, count]] = [...covers.entries()].sort((a, b) => b[1] - a[1]);
+    // A bare backdrop has no text; name the reachable layer (the dialog itself) it fronts instead.
+    const front = [...layers.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+    const named = clean((top as HTMLElement).innerText) ? top : front ?? top;
+    overlay = { tag: named.tagName.toLowerCase(), role: named.getAttribute('role'), label: labelOf(named),
+      text: clean((named as HTMLElement).innerText).slice(0, 300), covers: count };
   }
   return {
     url: location.href, title: document.title,
     viewport: { width: innerWidth, height: innerHeight, scrollX: Math.round(scrollX), scrollY: Math.round(scrollY), pageHeight: document.documentElement.scrollHeight },
-    elements, text: clean(document.body?.innerText).slice(0, maxText),
+    elements, text: clean(document.body?.innerText).slice(0, maxText), overlay,
   };
 }
 
